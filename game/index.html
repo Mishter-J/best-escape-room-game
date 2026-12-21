@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Clockmaker's Last Room — an escape room</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage" aria-label="The Clockmaker's Last Room escape room game">
+  <canvas id="room" width="1280" height="720"></canvas>
+
+  <header id="hud">
+    <div id="title-block">
+      <h1>The Clockmaker's Last Room</h1>
+      <p id="objective">Three locks. One door. Eight minutes before the house seals itself.</p>
+    </div>
+    <div id="hud-right">
+      <div id="timer" title="Time before the house seals">8:00</div>
+      <div id="lock-status" title="Door locks opened">Locks 0 / 3</div>
+      <button id="hint-btn" type="button" disabled>Hint</button>
+      <button id="sound-btn" type="button" aria-pressed="true">Sound on</button>
+      <button id="restart-btn" type="button">Restart</button>
+    </div>
+  </header>
+
+  <div id="tooltip" hidden></div>
+
+  <section id="narration" aria-live="polite">
+    <span id="narration-speaker">You</span>
+    <p id="narration-text">The door clicks shut behind you. Somewhere in this room, a clock has stopped at the exact moment she left.</p>
+  </section>
+
+  <nav id="inventory" aria-label="Inventory">
+    <span id="inventory-label">Found</span>
+    <div id="inventory-slots"></div>
+    <span id="inventory-empty">nothing yet — click the room to search it</span>
+  </nav>
+
+  <div id="panel-backdrop" hidden>
+    <section id="keypad-panel" class="panel" hidden aria-label="Door keypad">
+      <h2>Lock II — the keypad</h2>
+      <p class="panel-note">Six digits. The house remembers a time, and a page.</p>
+      <div id="keypad-display" aria-live="polite">______</div>
+      <div id="keypad-keys"></div>
+      <div class="panel-actions">
+        <button id="keypad-clear" type="button">Clear</button>
+        <button id="keypad-enter" type="button">Enter</button>
+        <button class="panel-close" type="button">Step back (Esc)</button>
+      </div>
+    </section>
+
+    <section id="dial-panel" class="panel" hidden aria-label="Symbol dials">
+      <h2>Lock III — the moon dials</h2>
+      <p class="panel-note">Three brass dials. Click a dial to turn it. The room itself remembers the order.</p>
+      <div id="dial-row"></div>
+      <div class="panel-actions">
+        <button id="dial-turn" type="button">Turn the mechanism</button>
+        <button class="panel-close" type="button">Step back (Esc)</button>
+      </div>
+    </section>
+
+    <section id="note-panel" class="panel" hidden aria-label="A found note">
+      <h2 id="note-title">A note</h2>
+      <p id="note-body"></p>
+      <div class="panel-actions">
+        <button class="panel-close" type="button">Put it away (Esc)</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="end-screen" hidden>
+    <div id="end-card">
+      <p id="end-kicker">The last lock turns</p>
+      <h2 id="end-title">You are out.</h2>
+      <p id="end-body"></p>
+      <div id="end-stats"></div>
+      <button id="play-again-btn" type="button">Play again</button>
+    </div>
+  </div>
+
+  <div id="start-screen">
+    <div id="start-card">
+      <p class="kicker">An escape room in one frame</p>
+      <h2>The Clockmaker's<br>Last Room</h2>
+      <p>She left at a moment the clock still remembers, through a door with
+         three locks: a brass padlock, a six-digit keypad, and three moon dials.
+         Everything you need is in plain sight — if you read the room in order.</p>
+      <ul>
+        <li><strong>Mouse</strong> — click anything that catches your eye</li>
+        <li><strong>Keyboard</strong> — digits for the keypad, H for a hint, Esc to step back</li>
+        <li><strong>Eight minutes</strong> — then the house seals itself</li>
+      </ul>
+      <button id="begin-btn" type="button">Step inside</button>
+    </div>
+  </div>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

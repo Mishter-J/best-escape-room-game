@@ -1,0 +1,167 @@
+/* The Clockmaker's Last Room — layout, HUD, panels, inventory. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #0b0e14; }
+body {
+  display: grid; place-items: center; overflow: hidden;
+  font-family: Georgia, "Times New Roman", serif; color: #e8ddc4;
+}
+#stage {
+  position: relative; width: min(100vw, calc(100vh * 16 / 9));
+  aspect-ratio: 16 / 9; max-height: 100vh; overflow: hidden;
+  box-shadow: 0 0 90px rgba(0, 0, 0, 0.9);
+}
+#room { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+
+/* ---- HUD ---- */
+#hud {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 5;
+  display: flex; justify-content: space-between; align-items: flex-start;
+  padding: 14px 20px; pointer-events: none;
+  background: linear-gradient(rgba(5, 7, 12, 0.72), rgba(5, 7, 12, 0));
+}
+#title-block h1 {
+  font-size: clamp(17px, 2.4vw, 30px); letter-spacing: 0.04em; font-weight: 600;
+  color: #f3e6c2; text-shadow: 0 2px 10px #000;
+}
+#objective { font-size: clamp(11px, 1.25vw, 15px); font-style: italic; color: #c9b98f; margin-top: 3px; }
+#hud-right { display: flex; gap: 8px; align-items: center; pointer-events: auto; }
+#timer {
+  font-family: "Courier New", monospace; font-size: clamp(16px, 2vw, 24px); font-weight: bold;
+  color: #ffd98a; background: rgba(10, 12, 18, 0.72); border: 1px solid #6b5a33;
+  border-radius: 8px; padding: 5px 12px; min-width: 76px; text-align: center;
+}
+#timer.urgent { color: #ff8a7a; border-color: #8a3b30; animation: pulse 1s infinite; }
+@keyframes pulse { 50% { background: rgba(90, 20, 14, 0.75); } }
+#lock-status {
+  font-size: clamp(11px, 1.3vw, 15px); color: #e8ddc4;
+  background: rgba(10, 12, 18, 0.72); border: 1px solid #4a4436;
+  border-radius: 8px; padding: 7px 11px; white-space: nowrap;
+}
+button {
+  font-family: inherit; font-size: clamp(11px, 1.25vw, 15px); cursor: pointer;
+  color: #f0e2bc; background: linear-gradient(#3a3222, #262014);
+  border: 1px solid #8a7440; border-radius: 8px; padding: 7px 13px;
+  transition: filter 0.12s, transform 0.05s;
+}
+button:hover:not(:disabled) { filter: brightness(1.35); }
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { opacity: 0.42; cursor: default; }
+#hint-btn.ready { border-color: #ffd98a; color: #ffe9b0; box-shadow: 0 0 14px rgba(255, 210, 120, 0.45); }
+
+/* ---- tooltip ---- */
+#tooltip {
+  position: absolute; z-index: 6; pointer-events: none;
+  background: rgba(8, 10, 16, 0.88); border: 1px solid #8a7440; border-radius: 6px;
+  padding: 4px 10px; font-size: clamp(11px, 1.3vw, 15px); font-style: italic; color: #ffe9b0;
+  transform: translate(-50%, -150%); white-space: nowrap;
+}
+
+/* ---- narration + inventory ---- */
+#narration {
+  position: absolute; left: 20px; right: 20px; bottom: 74px; z-index: 5;
+  display: flex; gap: 12px; align-items: baseline;
+  background: rgba(7, 9, 14, 0.78); border: 1px solid rgba(138, 116, 64, 0.55);
+  border-radius: 10px; padding: 9px 16px; pointer-events: none;
+}
+#narration-speaker {
+  font-size: clamp(10px, 1.1vw, 13px); letter-spacing: 0.22em; text-transform: uppercase;
+  color: #c9a75a; white-space: nowrap;
+}
+#narration-text { font-size: clamp(13px, 1.65vw, 19px); line-height: 1.35; color: #f2e7cb; }
+#inventory {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; height: 62px;
+  display: flex; align-items: center; gap: 12px; padding: 8px 20px;
+  background: linear-gradient(rgba(16, 13, 8, 0.88), rgba(8, 6, 4, 0.96));
+  border-top: 1px solid #57492a;
+}
+#inventory-label {
+  font-size: clamp(10px, 1.1vw, 13px); letter-spacing: 0.24em;
+  text-transform: uppercase; color: #c9a75a;
+}
+#inventory-slots { display: flex; gap: 9px; }
+.inv-item {
+  display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 7px;
+  background: rgba(46, 38, 22, 0.9); border: 1px solid #8a7440; border-radius: 9px;
+  font-size: clamp(11px, 1.3vw, 15px); color: #ffe9b0; animation: pop 0.35s ease;
+}
+.inv-item .inv-glyph {
+  display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #6b5830, #2c2312);
+  border: 1px solid #c9a75a; font-size: 16px; color: #ffe9b0;
+}
+@keyframes pop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.12); } }
+#inventory-empty { font-style: italic; color: #9b8c66; font-size: clamp(11px, 1.3vw, 15px); }
+
+/* ---- close-up panels ---- */
+#panel-backdrop {
+  position: absolute; inset: 0; z-index: 8; display: grid; place-items: center;
+  background: rgba(4, 5, 9, 0.55); backdrop-filter: blur(2px);
+}
+#panel-backdrop[hidden] { display: none; }
+.panel {
+  width: min(430px, 88%); text-align: center; padding: 26px 30px 22px;
+  background: linear-gradient(#2b2417, #191309);
+  border: 2px solid #8a7440; border-radius: 16px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85), inset 0 0 40px rgba(0, 0, 0, 0.5);
+  animation: rise 0.22s ease;
+}
+@keyframes rise { from { transform: translateY(16px); opacity: 0; } }
+.panel h2 { font-size: 24px; color: #f3e6c2; letter-spacing: 0.03em; }
+.panel-note { font-style: italic; color: #c9b98f; margin: 7px 0 16px; font-size: 15px; }
+.panel-actions { display: flex; gap: 9px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
+#keypad-display {
+  font-family: "Courier New", monospace; font-size: 34px; letter-spacing: 0.22em; white-space: nowrap;
+  color: #9fe8a8; background: #0a140c; border: 1px solid #2e5a38; border-radius: 10px;
+  padding: 8px 0 8px 0.22em; margin-bottom: 16px; text-shadow: 0 0 12px rgba(120, 255, 150, 0.6);
+}
+#keypad-display.wrong { color: #ff9a8a; border-color: #7a352b; animation: shake 0.4s; }
+@keyframes shake { 20% { transform: translateX(-7px); } 45% { transform: translateX(6px); } 70% { transform: translateX(-4px); } }
+#keypad-keys { display: grid; grid-template-columns: repeat(3, 74px); gap: 9px; justify-content: center; }
+#keypad-keys button {
+  font-family: "Courier New", monospace; font-size: 24px; padding: 12px 0;
+  background: linear-gradient(#45403a, #24211d); border-color: #6e675c; color: #f2ead2;
+}
+#dial-row { display: flex; gap: 20px; justify-content: center; margin: 8px 0 4px; }
+.dial {
+  width: 96px; height: 96px; border-radius: 50%; font-size: 46px; line-height: 1;
+  display: grid; place-items: center; color: #ffe9b0;
+  background: radial-gradient(circle at 35% 30%, #7a6435, #3a2d13 70%);
+  border: 3px solid #c9a75a; box-shadow: 0 8px 22px rgba(0,0,0,0.6), inset 0 0 18px rgba(0,0,0,0.55);
+  transition: transform 0.18s;
+}
+.dial:hover { transform: rotate(-6deg) scale(1.05); }
+.dial small { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: #d8c491; }
+#note-body {
+  font-size: 18px; line-height: 1.65; font-style: italic; color: #f2e7cb;
+  background: rgba(240, 226, 188, 0.07); border: 1px solid rgba(138, 116, 64, 0.5);
+  border-radius: 10px; padding: 18px; white-space: pre-line;
+}
+
+/* ---- start / end screens ---- */
+#start-screen, #end-screen {
+  position: absolute; inset: 0; z-index: 10; display: grid; place-items: center;
+  background: radial-gradient(ellipse at 50% 42%, rgba(10, 12, 20, 0.25), rgba(4, 5, 9, 0.82) 78%);
+}
+#end-screen[hidden] { display: none; }
+#start-card, #end-card {
+  width: min(560px, 90%); text-align: center; padding: 34px 42px 30px;
+  background: linear-gradient(rgba(30, 25, 15, 0.94), rgba(16, 12, 6, 0.96));
+  border: 2px solid #8a7440; border-radius: 18px;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.9);
+}
+.kicker, #end-kicker {
+  letter-spacing: 0.3em; text-transform: uppercase; font-size: 12px; color: #c9a75a;
+}
+#start-card h2, #end-card h2 { font-size: clamp(30px, 4.6vw, 46px); color: #f6ead0; margin: 10px 0 14px; line-height: 1.12; }
+#start-card p, #end-body { font-size: clamp(14px, 1.7vw, 17px); line-height: 1.55; color: #e3d5b2; }
+#start-card ul { list-style: none; margin: 18px 0 22px; display: grid; gap: 7px; font-size: clamp(13px, 1.55vw, 16px); color: #cdbd94; }
+#begin-btn, #play-again-btn {
+  font-size: 19px; padding: 13px 38px; border-radius: 11px; letter-spacing: 0.04em;
+  background: linear-gradient(#8a6d2f, #5c471a); border-color: #ffd98a; color: #fff3d4;
+}
+#end-stats { display: flex; gap: 12px; justify-content: center; margin: 20px 0 24px; flex-wrap: wrap; }
+#end-stats div {
+  background: rgba(240, 226, 188, 0.08); border: 1px solid rgba(138, 116, 64, 0.6);
+  border-radius: 10px; padding: 10px 18px; font-size: 15px; color: #e8ddc4;
+}
+#end-stats strong { display: block; font-size: 22px; color: #ffe9b0; }
